@@ -1,6 +1,7 @@
 #include "Trapezoid.h"
 
 #include <cmath>
+#include <ostream>
 
 Trapezoid::Trapezoid(double topBase, double bottomBase, double height)
     : m_topBase(topBase), m_bottomBase(bottomBase), m_height(height)
@@ -42,4 +43,16 @@ std::string Trapezoid::formulaHint() const
 Shape* Trapezoid::clone() const
 {
     return new Trapezoid(*this);
+}
+
+// 实验六：返回类型标记，供文件保存和读取时识别具体图形。
+std::string Trapezoid::typeTag() const
+{
+    return "Trapezoid";
+}
+
+// 实验六：把图形类型和参数写入输出流（各参数之间用空格分隔）。
+void Trapezoid::save(std::ostream& os) const
+{
+    os << typeTag() << ' ' << m_topBase << ' ' << m_bottomBase << ' ' << m_height << '\n';
 }

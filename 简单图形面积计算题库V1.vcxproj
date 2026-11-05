@@ -158,6 +158,7 @@
     <ClInclude Include="Circle.h" />
     <ClInclude Include="Question.h" />
     <ClInclude Include="QuestionBank.h" />
+    <ClInclude Include="Repository.h" />
     <ClInclude Include="Rectangle.h" />
     <ClInclude Include="Shape.h" />
     <ClInclude Include="ShapeFactory.h" />

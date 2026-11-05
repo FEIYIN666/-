@@ -6,7 +6,23 @@
 #include "Trapezoid.h"
 #include "Triangle.h"
 
+#include <cmath>
+#include <istream>
 #include <random>
+
+namespace
+{
+// 文件可能被手工修改，读取时必须拒绝 nan、inf 等非有限值。
+bool readFinite(std::istream& is, double& value)
+{
+    return static_cast<bool>(is >> value) && std::isfinite(value);
+}
+
+bool readPositive(std::istream& is, double& value)
+{
+    return readFinite(is, value) && value > 0.0;
+}
+} // namespace
 
 Shape* RandomShapeFactory::createRandom() const
 {
@@ -47,4 +63,74 @@ Shape* RandomShapeFactory::createRandom() const
         return new Trapezoid(top, bottom, height);
     }
     }
+}
+
+// 实验六：根据文件中的类型标记恢复具体图形对象。
+// 文件格式示例：Square 5、Circle 3、Triangle 3 4 5。
+Shape* RandomShapeFactory::createFromStream(std::istream& is) const
+{
+    std::string tag;
+    if (!(is >> tag))
+    {
+        return nullptr;
+    }
+
+    if (tag == "Square")
+    {
+        double side = 0.0;
+        if (!readPositive(is, side))
+        {
+            return nullptr;
+        }
+        return new Square(side);
+    }
+    if (tag == "Rectangle")
+    {
+        double length = 0.0;
+        double width = 0.0;
+        if (!readPositive(is, length) || !readPositive(is, width))
+        {
+            return nullptr;
+        }
+        return new Rectangle(length, width);
+    }
+    if (tag == "Circle")
+    {
+        double radius = 0.0;
+        if (!readPositive(is, radius))
+        {
+            return nullptr;
+        }
+        return new Circle(radius);
+    }
+    if (tag == "Triangle")
+    {
+        double a = 0.0;
+        double b = 0.0;
+        double c = 0.0;
+        if (!readFinite(is, a) || !readFinite(is, b) || !readFinite(is, c))
+        {
+            return nullptr;
+        }
+        const Triangle triangle(a, b, c);
+        if (!triangle.isValid())
+        {
+            return nullptr;
+        }
+        return new Triangle(a, b, c);
+    }
+    if (tag == "Trapezoid")
+    {
+        double topBase = 0.0;
+        double bottomBase = 0.0;
+        double height = 0.0;
+        if (!readPositive(is, topBase) || !readPositive(is, bottomBase) ||
+            !readPositive(is, height) || bottomBase <= topBase)
+        {
+            return nullptr;
+        }
+        return new Trapezoid(topBase, bottomBase, height);
+    }
+
+    return nullptr; // 未知类型，读取失败
 }

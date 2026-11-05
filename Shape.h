@@ -22,6 +22,11 @@ public:
     virtual std::string formulaHint() const = 0;  // 计算公式提示（面向小学生）
     virtual Shape* clone() const = 0;             // 深拷贝自身（供题目对象复制）
 
+    // 实验六（输入、输出流）：每个派生类提供自己的类型标记和保存方式，
+    // 这样题库通过基类指针就能把不同形状的数据写入文件。
+    virtual std::string typeTag() const = 0;       // 类型标记，如 "Square"
+    virtual void save(std::ostream& os) const = 0; // 保存“类型 + 参数”
+
     // 操作符重载：用 << 输出图形信息（内部调用虚函数，体现多态）
     friend std::ostream& operator<<(std::ostream& os, const Shape& shape);
 };

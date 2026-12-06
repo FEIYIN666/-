@@ -25,8 +25,8 @@ public:
     std::string params() const override;
     std::string formulaHint() const override;
     Shape* clone() const override;
-    std::string typeTag() const override;       // 类型标记（实验六）
-    void save(std::ostream& os) const override; // 保存图形数据（实验六）
+    std::string typeTag() const override;       
+    void save(std::ostream& os) const override; 
 
 private:
     double m_a;

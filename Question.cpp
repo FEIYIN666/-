@@ -1,9 +1,15 @@
 #include "Question.h"
 
+#include "ShapeFactory.h"
+
 #include <algorithm>
 #include <cmath>
 #include <iomanip>
 #include <iostream>
+#include <istream>
+#include <memory>
+#include <ostream>
+#include <utility>
 
 namespace
 {
@@ -22,6 +28,13 @@ Question::Question(Shape* shape)
       m_userPerimeter(0.0),
       m_areaCorrect(false),
       m_perimeterCorrect(false)
+{
+}
+
+// 实验五：接收 unique_ptr 并转移所有权，便于 vector::emplace_back 原地构造题目，
+// 同时避免“先 release 再构造”在异常时泄漏图形对象。
+Question::Question(std::unique_ptr<Shape> shape)
+    : Question(shape.release())
 {
 }
 
@@ -111,4 +124,33 @@ void Question::printDetail() const
               << (m_areaCorrect ? "（正确）" : "（错误）") << "，周长 = " << m_userPerimeter
               << (m_perimeterCorrect ? "（正确）" : "（错误）") << "\n"
               << "本题得分：" << score() << " 分\n";
+}
+
+// 实验六：先让图形对象保存自己的类型和参数，再保存用户答案。
+// 这里通过基类指针调用虚函数 save，不同图形会自动写入不同的参数。
+void Question::save(std::ostream& os) const
+{
+    m_shape->save(os);
+    os << m_userArea << ' ' << m_userPerimeter << '\n';
+}
+
+// 实验六：借助图形工厂从流中恢复图形对象，再恢复用户答案并重新判定。
+std::unique_ptr<Question> Question::loadFrom(std::istream& is, const IShapeFactory& factory)
+{
+    std::unique_ptr<Shape> shape(factory.createFromStream(is));
+    if (!shape)
+    {
+        return nullptr;
+    }
+
+    std::unique_ptr<Question> question(new Question(std::move(shape)));
+    double userArea = 0.0;
+    double userPerimeter = 0.0;
+    if (!(is >> userArea >> userPerimeter) || !std::isfinite(userArea) ||
+        !std::isfinite(userPerimeter))
+    {
+        return nullptr;
+    }
+    question->setAnswers(userArea, userPerimeter);
+    return question;
 }

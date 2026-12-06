@@ -12,8 +12,8 @@
 
 namespace
 {
-constexpr const char* kFileMagic = "GEOMETRY_BANK_V1"; // 文件格式标记
-constexpr int kMaxQuestionCount = 100000;              // 防止文件里的题目数量异常
+constexpr const char* kFileMagic = "GEOMETRY_BANK_V1"; 
+constexpr int kMaxQuestionCount = 100000;              
 } // namespace
 
 int readInt(const std::string& prompt, int minValue, int maxValue)
@@ -297,6 +297,100 @@ void QuestionBank::showWrongQuestions() const
     }
 }
 
+// 新增功能：错题重做并重新判分。
+// 关键点：重做的是“原来那道题”（同一个 Question、同一个图形对象），
+// 只是用 setAnswers 覆盖旧答案并重新判定，因此参数完全一致，可以前后对比。
+// 不做增删题目的操作，所以按下标遍历是安全的。
+void QuestionBank::redoWrongQuestions(const std::string& fileName)
+{
+    if (m_questions.empty())
+    {
+        std::cout << "题库里还没有题目，先选择“1. 开始练习”吧！\n";
+        return;
+    }
+
+    // 第一步：先把错题的题号收集起来，避免做题过程中反复判断
+    std::vector<std::size_t> wrongIndexes;
+    for (std::size_t i = 0; i < m_questions.size(); ++i)
+    {
+        if (!m_questions[i].allCorrect())
+        {
+            wrongIndexes.push_back(i);
+        }
+    }
+
+    if (wrongIndexes.empty())
+    {
+        std::cout << "太棒了，没有错题，不需要重做！\n";
+        return;
+    }
+
+    int scoreBefore = 0;
+    for (std::size_t index : wrongIndexes)
+    {
+        scoreBefore += m_questions[index].score();
+    }
+
+    std::cout << "\n==================== 错题重做 ====================\n"
+              << "共 " << wrongIndexes.size()
+              << " 道错题，重新算一遍，答对就会从错题里消失。\n";
+
+    int fixedCount = 0;
+    for (std::size_t k = 0; k < wrongIndexes.size(); ++k)
+    {
+        Question& question = m_questions[wrongIndexes[k]];
+
+        std::cout << "\n---------- 错题 " << k + 1 << " / " << wrongIndexes.size()
+                  << "（题库第 " << wrongIndexes[k] + 1 << " 题）----------\n";
+        question.printDetail(); // 题目、标准答案、上次答案与得分
+
+        const double userArea = readDouble("请重新计算面积：");
+        const double userPerimeter = readDouble("请重新计算周长：");
+
+        // 覆盖旧答案，内部会按 1% 容差重新判定面积和周长
+        question.setAnswers(userArea, userPerimeter);
+
+        const int qScore = question.score();
+        if (qScore == 100)
+        {
+            ++fixedCount;
+            std::cout << "订正成功！本题得分：100 分。\n";
+        }
+        else
+        {
+            std::cout << "还不对哦，本题得分：" << qScore << " 分（面积 "
+                      << (question.areaCorrect() ? "正确" : "错误") << "，周长 "
+                      << (question.perimeterCorrect() ? "正确" : "错误") << "）\n";
+        }
+    }
+
+    int scoreAfter = 0;
+    for (std::size_t index : wrongIndexes)
+    {
+        scoreAfter += m_questions[index].score();
+    }
+
+    std::cout << "\n================== 错题重做结果 ==================\n"
+              << "本次重做：" << wrongIndexes.size() << " 题\n"
+              << "订正成功：" << fixedCount << " 题，仍错 "
+              << wrongIndexes.size() - static_cast<std::size_t>(fixedCount) << " 题\n"
+              << "这些题的得分：" << scoreBefore << " 分 → " << scoreAfter << " 分\n"
+              << "==================================================\n";
+
+    // 重做结果立即存盘，避免直接关窗口时丢失
+    if (!fileName.empty())
+    {
+        if (saveToFile(fileName))
+        {
+            std::cout << "重做结果已保存到“" << fileName << "”。\n";
+        }
+        else
+        {
+            std::cout << "保存失败，请用菜单 7 手动保存。\n";
+        }
+    }
+}
+
 void QuestionBank::showQuestionList() const
 {
     if (m_questions.empty())
@@ -322,8 +416,6 @@ bool QuestionBank::deleteQuestion(int number)
     {
         return false;
     }
-
-    // 实验五：把“第 number 题”换算成 vector 下标，再调用 erase 删除。
     return m_questions.removeAt(static_cast<std::size_t>(number - 1));
 }
 
@@ -332,7 +424,7 @@ void QuestionBank::clearQuestions()
     m_questions.clear(); // 实验五：调用 vector::clear 清空所有题目
 }
 
-bool QuestionBank::saveToFile(const std::string& fileName) const
+bool QuestionBank::saveToFile(const std::string& fileName) const//写入操作（存盘）
 {
     std::ofstream out(fileName, std::ios::out | std::ios::trunc);
     if (!out)
@@ -359,7 +451,7 @@ bool QuestionBank::saveToFile(const std::string& fileName) const
     return !out.fail();
 }
 
-bool QuestionBank::loadFromFile(const std::string& fileName)
+bool QuestionBank::loadFromFile(const std::string& fileName)//读取操作（读盘）
 {
     std::ifstream in(fileName);
     if (!in)

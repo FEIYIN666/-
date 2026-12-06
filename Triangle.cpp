@@ -92,33 +92,23 @@ std::string Triangle::name() const
 {
     return "三角形";
 }
-
-// 返回当前三角形的参数描述，例如：“三边 = 3、4、5”。
 std::string Triangle::params() const
 {
     return "三边 = " + formatNumber(m_a) + "、" + formatNumber(m_b) +
         "、" + formatNumber(m_c);
 }
-
-// 提示用户该图形的计算公式，方便理解题目和答案。
 std::string Triangle::formulaHint() const
 {
     return "三角形：周长 = 三边之和；面积用海伦公式计算";
 }
-
-// 复制当前对象，方便题库中创建新的三角形实例。
 Shape* Triangle::clone() const
 {
     return new Triangle(*this);
 }
-
-// 实验六：返回类型标记，供文件保存和读取时识别具体图形。
 std::string Triangle::typeTag() const
 {
     return "Triangle";
 }
-
-// 实验六：把图形类型和参数写入输出流（各参数之间用空格分隔）。
 void Triangle::save(std::ostream& os) const
 {
     os << typeTag() << ' ' << m_a << ' ' << m_b << ' ' << m_c << '\n';

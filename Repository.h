@@ -3,18 +3,6 @@
 #include <cstddef>
 #include <utility>
 #include <vector>
-
-// 类模板 Repository<T>：用 vector 组织一组同类型对象。
-// 对应实验五“模板和 vector 容器的使用”：
-//   - Repository 是类模板，T 可以是 Question 等任意类型；
-//   - 内部用 vector 存放对象，容量可以随元素个数自动增长，
-//     解决了普通对象数组“容量固定、增删不便”的弊端；
-//   - 封装了 push_back、emplace_back、size、begin、end、erase、clear
-//     等 vector 常用操作，便于题库统一管理题目对象。
-//
-// 实验五思考：这里存放的是对象本身（vector<Question>），对象随容器扩容、
-// 删除自动构造/拷贝/移动/析构；如果存放 Shape*，虽然能把基类和派生类
-// 对象统一到一个容器中，但必须手动 delete，容易造成内存泄漏。
 template <typename T>
 class Repository
 {

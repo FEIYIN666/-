@@ -26,6 +26,7 @@ void printMenu()
               << "6. 清空题库\n"
               << "7. 保存题库到文件\n"
               << "8. 从文件读取题库\n"
+              << "9. 错题重做（重新判分）\n"
               << "0. 退出系统（自动保存题库）\n"
               << "==============================================================\n";
 }
@@ -50,7 +51,7 @@ int main()
     while (running)
     {
         printMenu();
-        const int choice = readInt("请输入你的选择（0~8）：", 0, 8);
+        const int choice = readInt("请输入你的选择（0~9）：", 0, 9);
         switch (choice)
         {
         case 1:
@@ -143,6 +144,10 @@ int main()
             questionBank.loadFromFile(kBankFile);
             break;
         }
+        case 9:
+            // 新增：错题重做并重新判分，做完自动存盘
+            questionBank.redoWrongQuestions(kBankFile);
+            break;
         case 0:
             running = false;
             // 实验六：退出时自动保存题目对象，下次启动时可以继续查看

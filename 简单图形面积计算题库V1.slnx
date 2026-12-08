@@ -1,0 +1,10 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Folder Name="/Solution Items/">
+    <File Path=".editorconfig" />
+  </Folder>
+  <Project Path="简单图形面积计算题库V1.vcxproj" Id="c5840cd0-d66f-4e6f-860c-71c690ac8d66" />
+</Solution>
